@@ -5,10 +5,8 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -17,7 +15,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.DocumentsContract;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -40,7 +37,6 @@ import androidx.media3.session.SessionToken;
 import com.google.common.util.concurrent.ListenableFuture;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -50,12 +46,10 @@ public final class MainActivity extends Activity {
     private static final String TAG = "MusicPlayer";
     private static final int PICK_FOLDER = 1;
     private static final int NOTIFICATION_PERMISSION = 2;
-    private static final String PREFS = "musicplayer";
-    private static final String FOLDER = "folder";
 
     private final ExecutorService scanner = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final List<Track> tracks = new ArrayList<>();
+    private final List<MusicFolder.Track> tracks = new ArrayList<>();
     private final List<String> rows = new ArrayList<>();
     private ArrayAdapter<String> adapter;
     private TextView folderStatus;
@@ -71,24 +65,14 @@ public final class MainActivity extends Activity {
     private boolean destroyed;
     private boolean clearQueueOnConnection;
 
-    private static final class Track {
-        final String name;
-        final Uri uri;
-
-        Track(String name, Uri uri) {
-            this.name = name;
-            this.uri = uri;
-        }
-    }
-
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         createUi();
         connectPlayer();
-        String savedFolder = getPreferencesStore().getString(FOLDER, null);
+        Uri savedFolder = MusicFolder.selectedFolder(this);
         if (savedFolder != null) {
-            loadFolder(Uri.parse(savedFolder));
+            loadFolder(savedFolder);
         }
     }
 
@@ -238,14 +222,14 @@ public final class MainActivity extends Activity {
             folderStatus.setText("Der Zugriff auf diesen Ordner konnte nicht gespeichert werden.");
             return;
         }
-        String oldFolder = getPreferencesStore().getString(FOLDER, null);
+        String oldFolder = MusicFolder.preferences(this).getString(MusicFolder.FOLDER, null);
         if (controller != null) {
             controller.stop();
             controller.clearMediaItems();
         } else {
             clearQueueOnConnection = true;
         }
-        getPreferencesStore().edit().putString(FOLDER, folder.toString()).apply();
+        MusicFolder.select(this, folder);
         if (oldFolder != null && !oldFolder.equals(folder.toString())) {
             try {
                 getContentResolver().releasePersistableUriPermission(Uri.parse(oldFolder),
@@ -257,10 +241,6 @@ public final class MainActivity extends Activity {
         loadFolder(folder);
     }
 
-    private SharedPreferences getPreferencesStore() {
-        return getSharedPreferences(PREFS, MODE_PRIVATE);
-    }
-
     private void loadFolder(Uri folder) {
         int generation = ++scanGeneration;
         tracks.clear();
@@ -268,7 +248,7 @@ public final class MainActivity extends Activity {
         updateControls();
         scanner.execute(() -> {
             try {
-                List<Track> found = scanFolder(folder);
+                List<MusicFolder.Track> found = MusicFolder.scan(this, folder);
                 mainHandler.post(() -> {
                     if (destroyed || generation != scanGeneration) {
                         return;
@@ -292,42 +272,12 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private List<Track> scanFolder(Uri folder) {
-        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(
-                folder, DocumentsContract.getTreeDocumentId(folder));
-        String[] projection = {
-                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_MIME_TYPE
-        };
-        List<Track> found = new ArrayList<>();
-        try (Cursor cursor = getContentResolver().query(children, projection, null, null, null)) {
-            if (cursor == null) {
-                throw new IllegalStateException("Document provider returned no cursor");
-            }
-            int idColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID);
-            int nameColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME);
-            int mimeColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE);
-            while (cursor.moveToNext()) {
-                String name = cursor.getString(nameColumn);
-                String id = cursor.getString(idColumn);
-                String mime = cursor.getString(mimeColumn);
-                if (name != null && id != null && TrackList.supports(name)
-                        && !DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
-                    found.add(new Track(name, DocumentsContract.buildDocumentUriUsingTree(folder, id)));
-                }
-            }
-        }
-        found.sort(Comparator.comparing(track -> track.name, TrackList.NAME_ORDER));
-        return found;
-    }
-
     private void playTrack(int position) {
         if (controller == null || position < 0 || position >= tracks.size()) {
             return;
         }
         List<MediaItem> items = new ArrayList<>();
-        for (Track track : tracks) {
+        for (MusicFolder.Track track : tracks) {
             items.add(new MediaItem.Builder()
                     .setMediaId(track.uri.toString())
                     .setUri(track.uri)
@@ -408,7 +358,7 @@ public final class MainActivity extends Activity {
         rows.clear();
         String currentId = connected && controller.getCurrentMediaItem() != null
                 ? controller.getCurrentMediaItem().mediaId : null;
-        for (Track track : tracks) {
+        for (MusicFolder.Track track : tracks) {
             rows.add((track.uri.toString().equals(currentId) ? "▶  " : "") + track.name);
         }
         adapter.notifyDataSetChanged();
