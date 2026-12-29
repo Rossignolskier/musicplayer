@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.rossignolskier.musicplayer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rossignolskier.musicplayer'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    implementation 'androidx.media3:media3-session:1.5.1'
+}
+
+def compileTrackListTest = tasks.register('compileTrackListTest', JavaCompile) {
+    source files('src/main/java/com/rossignolskier/musicplayer/TrackList.java',
+            '../tests/TrackListTest.java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('track-list-tests')
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+}
+
+tasks.register('trackListTest', JavaExec) {
+    dependsOn compileTrackListTest
+    classpath = files(layout.buildDirectory.dir('track-list-tests'))
+    mainClass = 'com.rossignolskier.musicplayer.TrackListTest'
+}
