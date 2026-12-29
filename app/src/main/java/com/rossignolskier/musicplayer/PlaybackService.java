@@ -1,6 +1,7 @@
 package com.rossignolskier.musicplayer;
 
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Process;
 import android.util.Log;
@@ -54,7 +55,7 @@ public final class PlaybackService extends MediaLibraryService {
                 MediaLibrarySession session, MediaSession.ControllerInfo browser,
                 @Nullable LibraryParams params) {
             return Futures.immediateFuture(LibraryResult.ofItem(
-                    folderItem(ROOT_ID, "Musikplayer"), params));
+                    folderItem(ROOT_ID, getString(R.string.app_name)), params));
         }
 
         @Override
@@ -62,7 +63,7 @@ public final class PlaybackService extends MediaLibraryService {
                 MediaLibrarySession session, MediaSession.ControllerInfo browser, String mediaId) {
             if (ROOT_ID.equals(mediaId)) {
                 return Futures.immediateFuture(LibraryResult.ofItem(
-                        folderItem(ROOT_ID, "Musikplayer"), null));
+                        folderItem(ROOT_ID, getString(R.string.app_name)), null));
             }
             if (TRACKS_ID.equals(mediaId)) {
                 return Futures.immediateFuture(LibraryResult.ofItem(
@@ -75,7 +76,7 @@ public final class PlaybackService extends MediaLibraryService {
                             return LibraryResult.ofItem(trackItem(track, false), null);
                         }
                     }
-                    return libraryError(SessionError.ERROR_BAD_VALUE, "Titel nicht gefunden.");
+                    return libraryError(SessionError.ERROR_BAD_VALUE, getString(R.string.track_not_found));
                 } catch (RuntimeException e) {
                     return folderError(e);
                 }
@@ -93,7 +94,7 @@ public final class PlaybackService extends MediaLibraryService {
             }
             if (!TRACKS_ID.equals(parentId)) {
                 return Futures.immediateFuture(
-                        libraryError(SessionError.ERROR_BAD_VALUE, "Ordner nicht gefunden."));
+                        libraryError(SessionError.ERROR_BAD_VALUE, getString(R.string.folder_not_found)));
             }
             return scanner.submit(() -> {
                 try {
@@ -159,14 +160,25 @@ public final class PlaybackService extends MediaLibraryService {
         return session;
     }
 
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (session != null) {
+            session.notifyChildrenChanged(ROOT_ID, Integer.MAX_VALUE, null);
+            session.notifyChildrenChanged(TRACKS_ID, Integer.MAX_VALUE, null);
+        }
+    }
+
     private List<MusicFolder.Track> readTracks() {
         Uri folder = MusicFolder.selectedFolder(this);
         if (folder == null) {
-            throw new IllegalStateException("Bitte zuerst am Smartphone einen Musikordner auswählen.");
+            throw new FolderStateException(R.string.select_folder_on_phone,
+                    getString(R.string.select_folder_on_phone));
         }
         List<MusicFolder.Track> tracks = MusicFolder.scan(this, folder);
         if (!folder.equals(MusicFolder.selectedFolder(this))) {
-            throw new IllegalStateException("Der Musikordner wurde geändert. Bitte erneut versuchen.");
+            throw new FolderStateException(R.string.folder_changed_retry,
+                    getString(R.string.folder_changed_retry));
         }
         return tracks;
     }
@@ -184,7 +196,7 @@ public final class PlaybackService extends MediaLibraryService {
 
     private MediaItem tracksFolderItem() {
         return folderItem(TRACKS_ID, MusicFolder.selectedFolder(this) == null
-                ? "Bitte Musikordner am Smartphone auswählen" : "Titel");
+                ? getString(R.string.select_folder_on_phone) : getString(R.string.tracks));
     }
 
     private static MediaItem trackItem(MusicFolder.Track track, boolean playable) {
@@ -205,18 +217,26 @@ public final class PlaybackService extends MediaLibraryService {
         return LibraryResult.ofError(new SessionError(code, message));
     }
 
-    private static <T> LibraryResult<T> folderError(RuntimeException error) {
+    private <T> LibraryResult<T> folderError(RuntimeException error) {
         Log.e(TAG, "Could not read the music folder", error);
         if (error instanceof SecurityException) {
             return libraryError(SessionError.ERROR_PERMISSION_DENIED,
-                    "Kein Zugriff auf den Musikordner. Bitte am Smartphone erneut auswählen.");
+                    getString(R.string.folder_permission_lost));
         }
-        if (error instanceof IllegalStateException) {
-            String message = error.getMessage();
+        if (error instanceof FolderStateException) {
             return libraryError(SessionError.ERROR_SESSION_SETUP_REQUIRED,
-                    message != null ? message : "Bitte Musikordner am Smartphone erneut auswählen.");
+                    getString(((FolderStateException) error).messageId));
         }
-        return libraryError(SessionError.ERROR_IO, "Musikordner konnte nicht gelesen werden.");
+        return libraryError(SessionError.ERROR_IO, getString(R.string.folder_read_failed));
+    }
+
+    private static final class FolderStateException extends IllegalStateException {
+        final int messageId;
+
+        FolderStateException(int messageId, String message) {
+            super(message);
+            this.messageId = messageId;
+        }
     }
 
     @Override

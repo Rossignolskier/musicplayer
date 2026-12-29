@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Musikplayer</string>
+    <string name="choose_folder">Ordner auswählen</string>
+    <string name="choose_folder_prompt">Bitte einen Musikordner auswählen.</string>
+    <string name="connecting_player">Player wird verbunden …</string>
+    <string name="previous_track">Vorheriger Titel</string>
+    <string name="play">Wiedergabe</string>
+    <string name="next_track">Nächster Titel</string>
+    <string name="stop">Stopp</string>
+    <string name="playback_error">Wiedergabefehler: %1$s</string>
+    <string name="player_connection_failed">Der Player konnte nicht verbunden werden.</string>
+    <string name="player_connection_interrupted">Die Verbindung zum Player wurde unterbrochen.</string>
+    <string name="folder_picker_unavailable">Auf diesem Gerät ist keine Ordnerauswahl verfügbar.</string>
+    <string name="folder_permission_save_failed">Der Zugriff auf diesen Ordner konnte nicht gespeichert werden.</string>
+    <string name="loading_folder">Ordner wird geladen …</string>
+    <string name="no_supported_files">Keine MP3-, M4A- oder FLAC-Dateien in diesem Ordner gefunden.</string>
+    <string name="folder_read_retry">Ordner konnte nicht gelesen werden. Bitte erneut auswählen.</string>
+    <string name="nothing_playing">Keine Wiedergabe</string>
+    <string name="playing_title">Spielt: %1$s</string>
+    <string name="loading_title">Lädt: %1$s</string>
+    <string name="stopped_title">Angehalten: %1$s</string>
+    <string name="track_not_found">Titel nicht gefunden.</string>
+    <string name="folder_not_found">Ordner nicht gefunden.</string>
+    <string name="select_folder_on_phone">Bitte Musikordner am Smartphone auswählen</string>
+    <string name="folder_changed_retry">Der Musikordner wurde geändert. Bitte erneut versuchen.</string>
+    <string name="tracks">Titel</string>
+    <string name="folder_permission_lost">Kein Zugriff auf den Musikordner. Bitte am Smartphone erneut auswählen.</string>
+    <string name="folder_read_failed">Musikordner konnte nicht gelesen werden.</string>
+    <plurals name="tracks_in_folder">
+        <item quantity="one">%1$d Titel im ausgewählten Ordner</item>
+        <item quantity="other">%1$d Titel im ausgewählten Ordner</item>
+    </plurals>
+</resources>

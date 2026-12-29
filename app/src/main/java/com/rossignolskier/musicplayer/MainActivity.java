@@ -92,34 +92,34 @@ public final class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         TextView title = new TextView(this);
-        title.setText("Musikplayer");
+        title.setText(R.string.app_name);
         title.setTextSize(26);
         layout.addView(title);
 
         folderButton = new Button(this);
-        folderButton.setText("Ordner auswählen");
+        folderButton.setText(R.string.choose_folder);
         folderButton.setOnClickListener(v -> chooseFolder());
         layout.addView(folderButton);
 
         folderStatus = new TextView(this);
-        folderStatus.setText("Bitte einen Musikordner auswählen.");
+        folderStatus.setText(R.string.choose_folder_prompt);
         folderStatus.setPadding(0, padding / 2, 0, padding / 2);
         layout.addView(folderStatus);
 
         playbackStatus = new TextView(this);
-        playbackStatus.setText("Player wird verbunden …");
+        playbackStatus.setText(R.string.connecting_player);
         playbackStatus.setPadding(0, padding / 2, 0, padding / 2);
         layout.addView(playbackStatus);
 
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER);
-        previousButton = createControl(R.drawable.ic_previous, "Vorheriger Titel", false);
+        previousButton = createControl(R.drawable.ic_previous, R.string.previous_track, false);
         previousButton.setOnClickListener(v -> controller.seekToPreviousMediaItem());
         controls.addView(previousButton, controlLayoutParams(56, 8));
-        playButton = createControl(R.drawable.ic_play, "Wiedergabe", true);
+        playButton = createControl(R.drawable.ic_play, R.string.play, true);
         playButton.setOnClickListener(v -> togglePlayback());
         controls.addView(playButton, controlLayoutParams(64, 8));
-        nextButton = createControl(R.drawable.ic_next, "Nächster Titel", false);
+        nextButton = createControl(R.drawable.ic_next, R.string.next_track, false);
         nextButton.setOnClickListener(v -> controller.seekToNextMediaItem());
         controls.addView(nextButton, controlLayoutParams(56, 8));
         layout.addView(controls);
@@ -134,10 +134,10 @@ public final class MainActivity extends Activity {
         updateControls();
     }
 
-    private ImageButton createControl(int icon, String description, boolean primary) {
+    private ImageButton createControl(int icon, int description, boolean primary) {
         ImageButton button = new ImageButton(this);
         button.setImageResource(icon);
-        button.setContentDescription(description);
+        button.setContentDescription(getString(description));
         button.setImageTintList(ColorStateList.valueOf(Color.WHITE));
         GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.OVAL);
@@ -179,17 +179,18 @@ public final class MainActivity extends Activity {
                     @Override
                     public void onPlayerError(PlaybackException error) {
                         Log.e(TAG, "Playback failed", error);
-                        folderStatus.setText("Wiedergabefehler: " + error.getErrorCodeName());
+                        folderStatus.setText(getString(
+                                R.string.playback_error, error.getErrorCodeName()));
                     }
                 });
                 updateControls();
             } catch (ExecutionException e) {
                 Log.e(TAG, "Could not connect to player", e);
-                playbackStatus.setText("Der Player konnte nicht verbunden werden.");
+                playbackStatus.setText(R.string.player_connection_failed);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 Log.e(TAG, "Player connection interrupted", e);
-                playbackStatus.setText("Die Verbindung zum Player wurde unterbrochen.");
+                playbackStatus.setText(R.string.player_connection_interrupted);
             }
         }, command -> mainHandler.post(command));
     }
@@ -202,7 +203,7 @@ public final class MainActivity extends Activity {
             startActivityForResult(intent, PICK_FOLDER);
         } catch (ActivityNotFoundException e) {
             Log.e(TAG, "No folder picker available", e);
-            folderStatus.setText("Auf diesem Gerät ist keine Ordnerauswahl verfügbar.");
+            folderStatus.setText(R.string.folder_picker_unavailable);
         }
     }
 
@@ -219,7 +220,7 @@ public final class MainActivity extends Activity {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (SecurityException e) {
             Log.e(TAG, "Could not retain folder permission", e);
-            folderStatus.setText("Der Zugriff auf diesen Ordner konnte nicht gespeichert werden.");
+            folderStatus.setText(R.string.folder_permission_save_failed);
             return;
         }
         String oldFolder = MusicFolder.preferences(this).getString(MusicFolder.FOLDER, null);
@@ -244,7 +245,7 @@ public final class MainActivity extends Activity {
     private void loadFolder(Uri folder) {
         int generation = ++scanGeneration;
         tracks.clear();
-        folderStatus.setText("Ordner wird geladen …");
+        folderStatus.setText(R.string.loading_folder);
         updateControls();
         scanner.execute(() -> {
             try {
@@ -256,15 +257,16 @@ public final class MainActivity extends Activity {
                     tracks.clear();
                     tracks.addAll(found);
                     folderStatus.setText(found.isEmpty()
-                            ? "Keine MP3-, M4A- oder FLAC-Dateien in diesem Ordner gefunden."
-                            : found.size() + " Titel im ausgewählten Ordner");
+                            ? getString(R.string.no_supported_files)
+                            : getResources().getQuantityString(
+                                    R.plurals.tracks_in_folder, found.size(), found.size()));
                     updateControls();
                 });
             } catch (RuntimeException e) {
                 Log.e(TAG, "Could not read selected folder", e);
                 mainHandler.post(() -> {
                     if (!destroyed && generation == scanGeneration) {
-                        folderStatus.setText("Ordner konnte nicht gelesen werden. Bitte erneut auswählen.");
+                        folderStatus.setText(R.string.folder_read_retry);
                         updateControls();
                     }
                 });
@@ -345,14 +347,14 @@ public final class MainActivity extends Activity {
                     && controller.getPlaybackState() != Player.STATE_IDLE
                     && controller.getPlaybackState() != Player.STATE_ENDED;
             playButton.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_play);
-            playButton.setContentDescription(playing ? "Stopp" : "Wiedergabe");
+            playButton.setContentDescription(getString(playing ? R.string.stop : R.string.play));
             MediaItem current = controller.getCurrentMediaItem();
             if (current == null) {
-                playbackStatus.setText("Keine Wiedergabe");
+                playbackStatus.setText(R.string.nothing_playing);
             } else {
-                String state = controller.isPlaying() ? "Spielt: "
-                        : playing ? "Lädt: " : "Angehalten: ";
-                playbackStatus.setText(state + current.mediaMetadata.title);
+                int state = controller.isPlaying() ? R.string.playing_title
+                        : playing ? R.string.loading_title : R.string.stopped_title;
+                playbackStatus.setText(getString(state, current.mediaMetadata.title));
             }
         }
         rows.clear();

@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Музыкальный плеер</string>
+    <string name="choose_folder">Выбрать папку</string>
+    <string name="choose_folder_prompt">Выберите папку с музыкой.</string>
+    <string name="connecting_player">Подключение к плееру…</string>
+    <string name="previous_track">Предыдущий трек</string>
+    <string name="play">Воспроизвести</string>
+    <string name="next_track">Следующий трек</string>
+    <string name="stop">Остановить</string>
+    <string name="playback_error">Ошибка воспроизведения: %1$s</string>
+    <string name="player_connection_failed">Не удалось подключиться к плееру.</string>
+    <string name="player_connection_interrupted">Соединение с плеером прервано.</string>
+    <string name="folder_picker_unavailable">На этом устройстве выбор папки недоступен.</string>
+    <string name="folder_permission_save_failed">Не удалось сохранить доступ к этой папке.</string>
+    <string name="loading_folder">Загрузка папки…</string>
+    <string name="no_supported_files">В этой папке нет файлов MP3, M4A или FLAC.</string>
+    <string name="folder_read_retry">Не удалось прочитать папку. Выберите её ещё раз.</string>
+    <string name="nothing_playing">Воспроизведение остановлено</string>
+    <string name="playing_title">Играет: %1$s</string>
+    <string name="loading_title">Загрузка: %1$s</string>
+    <string name="stopped_title">Остановлено: %1$s</string>
+    <string name="track_not_found">Трек не найден.</string>
+    <string name="folder_not_found">Папка не найдена.</string>
+    <string name="select_folder_on_phone">Выберите папку с музыкой на телефоне</string>
+    <string name="folder_changed_retry">Папка с музыкой изменилась. Попробуйте ещё раз.</string>
+    <string name="tracks">Треки</string>
+    <string name="folder_permission_lost">Нет доступа к папке с музыкой. Выберите её ещё раз на телефоне.</string>
+    <string name="folder_read_failed">Не удалось прочитать папку с музыкой.</string>
+    <plurals name="tracks_in_folder">
+        <item quantity="one">%1$d трек в выбранной папке</item>
+        <item quantity="few">%1$d трека в выбранной папке</item>
+        <item quantity="many">%1$d треков в выбранной папке</item>
+        <item quantity="other">%1$d трека в выбранной папке</item>
+    </plurals>
+</resources>

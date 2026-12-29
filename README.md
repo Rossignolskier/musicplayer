@@ -1,28 +1,30 @@
-# Musikplayer für Android
+# Music Player for Android
 
-Ein einfacher Player für MP3-, M4A- und FLAC-Dateien ab Android 8.0.
+A simple player for MP3, M4A, and FLAC files on Android 8.0 and later.
 
-## Bedienung
+The interface automatically uses the device language: German, English, French, or Russian. English is used for other languages. On Android 13 and later, the language can also be selected in the Android app settings.
 
-1. Über **Ordner auswählen** einen lokalen Musikordner freigeben. Die App merkt sich die Freigabe.
-2. Einen Titel in der alphabetischen Liste antippen. Die Wiedergabe beginnt dort und läuft bis zum Ende der Liste weiter. Unterordner werden nicht durchsucht.
-3. Mit den Symbolen **Vorheriger Titel**, **Wiedergabe/Stopp** und **Nächster Titel** die Wiedergabe steuern. Nach Stopp beginnt der aktuelle Titel beim erneuten Start von vorne. Nach dem Listenende startet **Wiedergabe** wieder beim ersten Titel.
+## Usage
 
-Die Wiedergabe läuft auch im Hintergrund und lässt sich über die Android-Medienbenachrichtigung bedienen. Ab Android 13 kann dafür die Benachrichtigungsberechtigung erteilt werden. Ohne diese Berechtigung ist die Benachrichtigung möglicherweise nicht in der Benachrichtigungsleiste sichtbar.
+1. Use **Choose folder** to grant access to a local music folder. The app remembers this permission.
+2. Tap a track in the alphabetical list. Playback starts there and continues to the end of the list. Subfolders are not searched.
+3. Use the **Previous track**, **Play/Stop**, and **Next track** icons to control playback. After stopping, the current track starts from the beginning when played again. After the list ends, **Play** starts again from the first track.
 
-Die Dateiauswahl verwendet Androids Systemdialog; eine allgemeine Speicherberechtigung ist nicht erforderlich. M4A-Dateien mit ALAC werden mit dem eingebundenen FFmpeg-Softwaredecoder wiedergegeben. Bei anderen Audio-Codecs hängt die Unterstützung vom Gerät ab.
+Playback continues in the background and can be controlled through the Android media notification. On Android 13 and later, you can grant notification permission for this. Without it, the notification may not be visible in the notification drawer.
+
+Folder selection uses Android's system picker; general storage permission is not required. M4A files containing ALAC are played using the bundled FFmpeg software decoder. Support for other audio codecs depends on the device.
 
 ## Android Auto
 
-Zuerst am Smartphone einen Musikordner auswählen. Danach kann in Android Auto unter **Musikplayer → Titel** ein Titel ausgewählt werden. Die Wiedergabe läuft ab diesem Titel bis zum Listenende weiter; die üblichen Fahrzeug-Bedienelemente steuern Wiedergabe und Titelwechsel. Die Ordnerauswahl selbst erfolgt ausschließlich am Smartphone.
+First, choose a music folder on your phone. You can then select a track under **Music Player → Tracks** in Android Auto. Playback continues from that track to the end of the list; the standard vehicle controls manage playback and track selection. Folders can only be selected on the phone.
 
-Für eine direkt installierte Debug-APK muss in den Android-Auto-Entwicklereinstellungen die Verwendung unbekannter Quellen erlaubt werden. Zum Testen eignen sich ein Fahrzeug oder die [Android Auto Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu); die Bedienung nur im Stand testen. Der GitHub-Workflow baut die App, führt aber keinen Android-Auto-Gerätetest aus.
+For a directly installed debug APK, allow unknown sources in the Android Auto developer settings. You can test using a vehicle or the [Android Auto Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu); only test the controls while stationary. The GitHub workflow builds the app but does not run an Android Auto device test.
 
-## APK bauen
+## Building the APK
 
-Der GitHub-Actions-Workflow **Android APK** führt bei Push, Pull Request und manuellem Start die Tests und einen Debug-Build aus. Die APK steht anschließend als Workflow-Artefakt **musicplayer-debug-apk** zur Verfügung.
+The **Android APK** GitHub Actions workflow runs tests and a debug build on pushes, pull requests, and manual runs. The APK is then available as the **musicplayer-debug-apk** workflow artifact.
 
-Für den lokalen Build unter Linux werden JDK 17, Gradle 8.11.1, Git, Make und das Android SDK mit Plattform 35, Build Tools 35.0.0, NDK 26.1.10909125 und CMake 3.22.1 benötigt. Zuerst werden die festgelegten Media3- und FFmpeg-Quellen geladen und der ALAC-Decoder gebaut:
+For a local build on Linux, you need JDK 17, Gradle 8.11.1, Git, Make, and the Android SDK with platform 35, Build Tools 35.0.0, NDK 26.1.10909125, and CMake 3.22.1. First, download the specified Media3 and FFmpeg sources and build the ALAC decoder:
 
 ```shell
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.1.10909125"
@@ -30,8 +32,8 @@ bash scripts/prepare-ffmpeg.sh
 gradle trackListTest assembleDebug
 ```
 
-Die Debug-APK liegt danach unter `app/build/outputs/apk/debug/app-debug.apk`. Sie ist nicht für die Veröffentlichung signiert.
-Mit einem angeschlossenen Android-Gerät prüft `gradle :ffmpeg-decoder:connectedDebugAndroidTest`, ob die native Bibliothek geladen wird und ALAC unterstützt.
-`gradle :app:connectedDebugAndroidTest` prüft die Verbindung zur Medienbibliothek ohne vorheriges Öffnen der App.
+The debug APK is available at `app/build/outputs/apk/debug/app-debug.apk`. It is not signed for release.
+With an Android device connected, `gradle :ffmpeg-decoder:connectedDebugAndroidTest` checks that the native library loads and supports ALAC.
+`gradle :app:connectedDebugAndroidTest` checks the media library connection without first opening the app.
 
-Der Decoder verwendet [Media3 1.5.1](https://github.com/androidx/media/tree/1.5.1) (Apache-2.0) und [FFmpeg 6.0.1](https://github.com/FFmpeg/FFmpeg/tree/n6.0.1) (LGPL-2.1-or-later). Die Lizenztexte werden in die APK aufgenommen; die vollständigen Quellen und Build-Anweisungen sind über diese Links und `scripts/prepare-ffmpeg.sh` verfügbar.
+The decoder uses [Media3 1.5.1](https://github.com/androidx/media/tree/1.5.1) (Apache-2.0) and [FFmpeg 6.0.1](https://github.com/FFmpeg/FFmpeg/tree/n6.0.1) (LGPL-2.1-or-later). License texts are included in the APK; the full sources and build instructions are available through these links and `scripts/prepare-ffmpeg.sh`.

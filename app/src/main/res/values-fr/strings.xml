@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Lecteur de musique</string>
+    <string name="choose_folder">Choisir un dossier</string>
+    <string name="choose_folder_prompt">Veuillez choisir un dossier de musique.</string>
+    <string name="connecting_player">Connexion au lecteur…</string>
+    <string name="previous_track">Titre précédent</string>
+    <string name="play">Lecture</string>
+    <string name="next_track">Titre suivant</string>
+    <string name="stop">Arrêter</string>
+    <string name="playback_error">Erreur de lecture : %1$s</string>
+    <string name="player_connection_failed">Impossible de se connecter au lecteur.</string>
+    <string name="player_connection_interrupted">La connexion au lecteur a été interrompue.</string>
+    <string name="folder_picker_unavailable">Aucun sélecteur de dossier disponible sur cet appareil.</string>
+    <string name="folder_permission_save_failed">Impossible de conserver l’accès à ce dossier.</string>
+    <string name="loading_folder">Chargement du dossier…</string>
+    <string name="no_supported_files">Aucun fichier MP3, M4A ou FLAC trouvé dans ce dossier.</string>
+    <string name="folder_read_retry">Impossible de lire le dossier. Veuillez le sélectionner à nouveau.</string>
+    <string name="nothing_playing">Aucune lecture en cours</string>
+    <string name="playing_title">Lecture : %1$s</string>
+    <string name="loading_title">Chargement : %1$s</string>
+    <string name="stopped_title">Arrêté : %1$s</string>
+    <string name="track_not_found">Titre introuvable.</string>
+    <string name="folder_not_found">Dossier introuvable.</string>
+    <string name="select_folder_on_phone">Choisissez un dossier de musique sur votre téléphone</string>
+    <string name="folder_changed_retry">Le dossier de musique a changé. Veuillez réessayer.</string>
+    <string name="tracks">Titres</string>
+    <string name="folder_permission_lost">Impossible d’accéder au dossier de musique. Veuillez le sélectionner à nouveau sur votre téléphone.</string>
+    <string name="folder_read_failed">Impossible de lire le dossier de musique.</string>
+    <plurals name="tracks_in_folder">
+        <item quantity="one">%1$d titre dans le dossier sélectionné</item>
+        <item quantity="other">%1$d titres dans le dossier sélectionné</item>
+    </plurals>
+</resources>
