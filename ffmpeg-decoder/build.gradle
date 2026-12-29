@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.library'
+}
+
+def decoderSource = rootProject.file('.build-deps/media/libraries/decoder_ffmpeg/src/main')
+if (!new File(decoderSource, 'jni/ffmpeg/android-libs/arm64-v8a/libavcodec.a').isFile()) {
+    throw new GradleException('ALAC decoder not built. Run bash scripts/prepare-ffmpeg.sh first.')
+}
+
+android {
+    namespace 'androidx.media3.decoder.ffmpeg'
+    compileSdk 35
+    ndkVersion '26.1.10909125'
+
+    defaultConfig {
+        minSdk 26
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    sourceSets {
+        main.java.srcDirs = [new File(decoderSource, 'java')]
+    }
+
+    externalNativeBuild {
+        cmake {
+            path new File(decoderSource, 'jni/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.media3:media3-decoder:1.5.1'
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    compileOnly 'org.checkerframework:checker-qual:3.42.0'
+    compileOnly 'org.jetbrains.kotlin:kotlin-annotations-jvm:1.9.24'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+}

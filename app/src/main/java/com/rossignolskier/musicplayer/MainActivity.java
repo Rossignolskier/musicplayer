@@ -7,7 +7,11 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,6 +24,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -56,8 +61,9 @@ public final class MainActivity extends Activity {
     private TextView folderStatus;
     private TextView playbackStatus;
     private Button folderButton;
-    private Button playButton;
-    private Button stopButton;
+    private ImageButton previousButton;
+    private ImageButton playButton;
+    private ImageButton nextButton;
     private ListView listView;
     private ListenableFuture<MediaController> controllerFuture;
     private MediaController controller;
@@ -123,16 +129,15 @@ public final class MainActivity extends Activity {
 
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER);
-        playButton = new Button(this);
-        playButton.setText("Wiedergabe");
+        previousButton = createControl(R.drawable.ic_previous, "Vorheriger Titel", false);
+        previousButton.setOnClickListener(v -> controller.seekToPreviousMediaItem());
+        controls.addView(previousButton, controlLayoutParams(56, 8));
+        playButton = createControl(R.drawable.ic_play, "Wiedergabe", true);
         playButton.setOnClickListener(v -> togglePlayback());
-        controls.addView(playButton, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        stopButton = new Button(this);
-        stopButton.setText("Stopp");
-        stopButton.setOnClickListener(v -> stopPlayback());
-        controls.addView(stopButton, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        controls.addView(playButton, controlLayoutParams(64, 8));
+        nextButton = createControl(R.drawable.ic_next, "Nächster Titel", false);
+        nextButton.setOnClickListener(v -> controller.seekToNextMediaItem());
+        controls.addView(nextButton, controlLayoutParams(56, 8));
         layout.addView(controls);
 
         listView = new ListView(this);
@@ -143,6 +148,28 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(layout);
         updateControls();
+    }
+
+    private ImageButton createControl(int icon, String description, boolean primary) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(icon);
+        button.setContentDescription(description);
+        button.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.OVAL);
+        background.setColor(Color.parseColor(primary ? "#087F8C" : "#263550"));
+        button.setBackground(new RippleDrawable(
+                ColorStateList.valueOf(0x66FFFFFF), background, null));
+        return button;
+    }
+
+    private LinearLayout.LayoutParams controlLayoutParams(int sizeDp, int marginDp) {
+        float density = getResources().getDisplayMetrics().density;
+        int size = (int) (sizeDp * density + 0.5f);
+        int margin = (int) (marginDp * density + 0.5f);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+        params.setMargins(margin, margin, margin, margin);
+        return params;
     }
 
     private void connectPlayer() {
@@ -320,7 +347,7 @@ public final class MainActivity extends Activity {
         if (controller.getPlayWhenReady()
                 && controller.getPlaybackState() != Player.STATE_IDLE
                 && controller.getPlaybackState() != Player.STATE_ENDED) {
-            controller.pause();
+            stopPlayback();
         } else if (controller.getMediaItemCount() == 0) {
             playTrack(0);
         } else {
@@ -357,13 +384,18 @@ public final class MainActivity extends Activity {
         folderButton.setEnabled(connected);
         boolean hasQueue = connected && controller.getMediaItemCount() > 0;
         playButton.setEnabled(connected && (hasQueue || !tracks.isEmpty()));
-        stopButton.setEnabled(hasQueue);
+        previousButton.setEnabled(hasQueue && controller.hasPreviousMediaItem());
+        nextButton.setEnabled(hasQueue && controller.hasNextMediaItem());
+        previousButton.setAlpha(previousButton.isEnabled() ? 1f : 0.4f);
+        playButton.setAlpha(playButton.isEnabled() ? 1f : 0.4f);
+        nextButton.setAlpha(nextButton.isEnabled() ? 1f : 0.4f);
         listView.setEnabled(connected);
         if (connected) {
             boolean playing = controller.getPlayWhenReady()
                     && controller.getPlaybackState() != Player.STATE_IDLE
                     && controller.getPlaybackState() != Player.STATE_ENDED;
-            playButton.setText(playing ? "Pause" : "Wiedergabe");
+            playButton.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_play);
+            playButton.setContentDescription(playing ? "Stopp" : "Wiedergabe");
             MediaItem current = controller.getCurrentMediaItem();
             if (current == null) {
                 playbackStatus.setText("Keine Wiedergabe");

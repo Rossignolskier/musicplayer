@@ -24,7 +24,23 @@ dependencies {
     implementation 'androidx.annotation:annotation:1.9.1'
     implementation 'androidx.media3:media3-exoplayer:1.5.1'
     implementation 'androidx.media3:media3-session:1.5.1'
+    implementation project(':ffmpeg-decoder')
 }
+
+def copyDecoderLicenses = tasks.register('copyDecoderLicenses', Copy) {
+    from('../LICENSE') {
+        rename { 'MusicPlayer-GPL-3.0.txt' }
+    }
+    from('../.build-deps/media/LICENSE') {
+        rename { 'Media3-Apache-2.0.txt' }
+    }
+    from('../.build-deps/media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/COPYING.LGPLv2.1') {
+        rename { 'FFmpeg-LGPL-2.1.txt' }
+    }
+    into layout.buildDirectory.dir('generated/decoder-licenses')
+}
+
+android.sourceSets.main.assets.srcDir(copyDecoderLicenses)
 
 def compileTrackListTest = tasks.register('compileTrackListTest', JavaCompile) {
     source files('src/main/java/com/rossignolskier/musicplayer/TrackList.java',
