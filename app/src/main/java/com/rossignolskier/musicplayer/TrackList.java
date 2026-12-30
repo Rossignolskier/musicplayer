@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.function.Function;
 
 final class TrackList {
@@ -27,6 +28,23 @@ final class TrackList {
             this.tracks = tracks;
             this.startIndex = startIndex;
         }
+    }
+
+    /** Random play order of all indices, beginning with the current one. */
+    static int[] shuffledOrder(int size, int current, Random random) {
+        int[] order = new int[size];
+        for (int i = 0; i < size; i++) {
+            order[i] = i;
+        }
+        order[current] = 0;
+        order[0] = current;
+        for (int i = size - 1; i > 1; i--) {
+            int j = 1 + random.nextInt(i);
+            int swapped = order[i];
+            order[i] = order[j];
+            order[j] = swapped;
+        }
+        return order;
     }
 
     static <T> Queue<T> resolveQueue(

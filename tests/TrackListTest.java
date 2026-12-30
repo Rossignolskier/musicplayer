@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public final class TrackListTest {
     public static void main(String[] args) {
@@ -39,6 +40,17 @@ public final class TrackListTest {
         expect(TrackList.page(catalog, 1, 2).equals(Collections.singletonList("last")));
         expect(TrackList.page(catalog, Integer.MAX_VALUE, Integer.MAX_VALUE).isEmpty());
         expect(TrackList.page(catalog, 0, Integer.MAX_VALUE).equals(catalog));
+        Random random = new Random(1);
+        for (int size = 1; size <= 5; size++) {
+            for (int current = 0; current < size; current++) {
+                int[] order = TrackList.shuffledOrder(size, current, random);
+                expect(order[0] == current);
+                Arrays.sort(order);
+                for (int i = 0; i < size; i++) {
+                    expect(order[i] == i);
+                }
+            }
+        }
         System.out.println("TrackList tests passed");
     }
 

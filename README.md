@@ -10,6 +10,8 @@ The interface automatically uses the device language: German, English, French, o
 2. Tap a track in the alphabetical list. Playback starts there and continues to the end of the list. Subfolders are not searched.
 3. Use the **Previous track**, **Play/Stop**, and **Next track** icons to control playback. After stopping, the current track starts from the beginning when played again. After the list ends, **Play** starts again from the first track.
 
+With **Random playback** switched on, tracks play in random order without end: once the end of the random order is reached, the tracks are shuffled again.
+
 Playback continues in the background and can be controlled through the Android media notification. On Android 13 and later, you can grant notification permission for this. Without it, the notification may not be visible in the notification drawer.
 
 Folder selection uses Android's system picker; general storage permission is not required. M4A files containing ALAC are played using the bundled FFmpeg software decoder. Support for other audio codecs depends on the device.

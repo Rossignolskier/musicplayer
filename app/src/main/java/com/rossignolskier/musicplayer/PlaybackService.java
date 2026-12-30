@@ -16,6 +16,7 @@ import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.ShuffleOrder;
 import androidx.media3.session.CommandButton;
 import androidx.media3.session.LibraryResult;
 import androidx.media3.session.MediaLibraryService;
@@ -31,6 +32,7 @@ import com.google.common.util.concurrent.MoreExecutors;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.Executors;
 
 @OptIn(markerClass = UnstableApi.class)
@@ -40,6 +42,7 @@ public final class PlaybackService extends MediaLibraryService {
     private static final String TRACKS_ID = "music-tracks";
 
     private ExoPlayer player;
+    private final Random random = new Random();
     private MediaLibrarySession session;
     private final ListeningExecutorService scanner =
             MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor());
@@ -155,12 +158,38 @@ public final class PlaybackService extends MediaLibraryService {
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                 .build(), true);
         player.setHandleAudioBecomingNoisy(true);
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onShuffleModeEnabledChanged(boolean shuffleModeEnabled) {
+                player.setRepeatMode(shuffleModeEnabled
+                        ? Player.REPEAT_MODE_ALL : Player.REPEAT_MODE_OFF);
+            }
+
+            @Override
+            public void onEvents(Player unused, Player.Events events) {
+                if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION,
+                        Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) {
+                    reshuffleAtEnd();
+                }
+            }
+        });
         player.setShuffleModeEnabled(MusicFolder.preferences(this)
                 .getBoolean(MusicFolder.SHUFFLE, false));
         session = new MediaLibrarySession.Builder(this, player, callback)
                 .setMediaButtonPreferences(carMediaButtonPreferences())
                 .build();
         MusicFolder.preferences(this).registerOnSharedPreferenceChangeListener(folderListener);
+    }
+
+    // Reshuffle on reaching the last track, so that the random order never repeats.
+    private void reshuffleAtEnd() {
+        int count = player.getMediaItemCount();
+        int current = player.getCurrentMediaItemIndex();
+        if (player.getShuffleModeEnabled() && count > 1
+                && current == player.getCurrentTimeline().getLastWindowIndex(true)) {
+            player.setShuffleOrder(new ShuffleOrder.DefaultShuffleOrder(
+                    TrackList.shuffledOrder(count, current, random), random.nextLong()));
+        }
     }
 
     private List<CommandButton> carMediaButtonPreferences() {
