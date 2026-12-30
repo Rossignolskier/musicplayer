@@ -6,6 +6,7 @@
     <string name="previous_track">Предыдущий трек</string>
     <string name="play">Воспроизвести</string>
     <string name="next_track">Следующий трек</string>
+    <string name="shuffle_playback">Случайное воспроизведение</string>
     <string name="stop">Остановить</string>
     <string name="playback_error">Ошибка воспроизведения: %1$s</string>
     <string name="player_connection_failed">Не удалось подключиться к плееру.</string>

@@ -6,6 +6,7 @@
     <string name="previous_track">Previous track</string>
     <string name="play">Play</string>
     <string name="next_track">Next track</string>
+    <string name="shuffle_playback">Random playback</string>
     <string name="stop">Stop</string>
     <string name="playback_error">Playback error: %1$s</string>
     <string name="player_connection_failed">Could not connect to the player.</string>

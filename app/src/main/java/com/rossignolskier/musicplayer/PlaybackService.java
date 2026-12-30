@@ -12,9 +12,11 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.session.CommandButton;
 import androidx.media3.session.LibraryResult;
 import androidx.media3.session.MediaLibraryService;
 import androidx.media3.session.MediaSession;
@@ -46,6 +48,9 @@ public final class PlaybackService extends MediaLibraryService {
                 if (MusicFolder.REVISION.equals(key) && session != null) {
                     session.notifyChildrenChanged(ROOT_ID, Integer.MAX_VALUE, null);
                     session.notifyChildrenChanged(TRACKS_ID, Integer.MAX_VALUE, null);
+                }
+                if (MusicFolder.SHUFFLE.equals(key) && player != null) {
+                    player.setShuffleModeEnabled(preferences.getBoolean(key, false));
                 }
             };
 
@@ -150,8 +155,31 @@ public final class PlaybackService extends MediaLibraryService {
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                 .build(), true);
         player.setHandleAudioBecomingNoisy(true);
-        session = new MediaLibrarySession.Builder(this, player, callback).build();
+        player.setShuffleModeEnabled(MusicFolder.preferences(this)
+                .getBoolean(MusicFolder.SHUFFLE, false));
+        session = new MediaLibrarySession.Builder(this, player, callback)
+                .setMediaButtonPreferences(carMediaButtonPreferences())
+                .build();
         MusicFolder.preferences(this).registerOnSharedPreferenceChangeListener(folderListener);
+    }
+
+    private List<CommandButton> carMediaButtonPreferences() {
+        CommandButton previous = new CommandButton.Builder(CommandButton.ICON_PREVIOUS)
+                .setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                .setDisplayName(getString(R.string.previous_track))
+                .setSlots(CommandButton.SLOT_BACK)
+                .build();
+        CommandButton playPause = new CommandButton.Builder(CommandButton.ICON_PLAY)
+                .setPlayerCommand(Player.COMMAND_PLAY_PAUSE)
+                .setDisplayName(getString(R.string.play))
+                .setSlots(CommandButton.SLOT_CENTRAL)
+                .build();
+        CommandButton next = new CommandButton.Builder(CommandButton.ICON_NEXT)
+                .setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                .setDisplayName(getString(R.string.next_track))
+                .setSlots(CommandButton.SLOT_FORWARD)
+                .build();
+        return ImmutableList.of(previous, playPause, next);
     }
 
     @Nullable

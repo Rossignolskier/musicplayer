@@ -1,0 +1,70 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Berlin",
+  "schedule": [
+    "before 5am on monday"
+  ],
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Renovate Dependency Dashboard",
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 10,
+  "rangeStrategy": "bump",
+  "separateMinorPatch": true,
+  "labels": [
+    "dependencies",
+    "renovate"
+  ],
+  "packageRules": [
+    {
+      "description": "Major updates require explicit dashboard approval.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Keep AndroidX and Media3 updates as grouped PRs.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^androidx\\./",
+        "/^androidx\\.media3:/"
+      ],
+      "groupName": "AndroidX and Media3",
+      "separateMajorMinor": true
+    },
+    {
+      "description": "Keep Android Gradle Plugin updates isolated.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "com.android.application",
+        "com.android.library"
+      ],
+      "groupName": "Android Gradle Plugin"
+    },
+    {
+      "description": "Review GitHub Action updates in their own PRs.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions",
+      "separateMajorMinor": true
+    },
+    {
+      "description": "Media3 updates are coupled to the bundled FFmpeg decoder.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^androidx\\.media3:/"
+      ],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

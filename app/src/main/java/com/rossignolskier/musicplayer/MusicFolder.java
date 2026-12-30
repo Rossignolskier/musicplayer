@@ -16,6 +16,7 @@ final class MusicFolder {
     static final String PREFERENCES = "musicplayer";
     static final String FOLDER = "folder";
     static final String REVISION = "folder_revision";
+    static final String SHUFFLE = "shuffle";
 
     static final class Track {
         final String name;

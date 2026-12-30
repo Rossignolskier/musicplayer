@@ -6,6 +6,7 @@
     <string name="previous_track">Titre précédent</string>
     <string name="play">Lecture</string>
     <string name="next_track">Titre suivant</string>
+    <string name="shuffle_playback">Lecture aléatoire</string>
     <string name="stop">Arrêter</string>
     <string name="playback_error">Erreur de lecture : %1$s</string>
     <string name="player_connection_failed">Impossible de se connecter au lecteur.</string>

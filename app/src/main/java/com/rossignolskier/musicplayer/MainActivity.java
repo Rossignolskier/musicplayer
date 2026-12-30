@@ -24,6 +24,7 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -58,6 +59,7 @@ public final class MainActivity extends Activity {
     private ImageButton previousButton;
     private ImageButton playButton;
     private ImageButton nextButton;
+    private Switch shuffleSwitch;
     private ListView listView;
     private ListenableFuture<MediaController> controllerFuture;
     private MediaController controller;
@@ -105,6 +107,21 @@ public final class MainActivity extends Activity {
         folderStatus.setText(R.string.choose_folder_prompt);
         folderStatus.setPadding(0, padding / 2, 0, padding / 2);
         layout.addView(folderStatus);
+
+        shuffleSwitch = new Switch(this);
+        shuffleSwitch.setText(R.string.shuffle_playback);
+        shuffleSwitch.setPadding(0, padding / 2, 0, padding / 2);
+        shuffleSwitch.setChecked(MusicFolder.preferences(this)
+                .getBoolean(MusicFolder.SHUFFLE, false));
+        shuffleSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            MusicFolder.preferences(this).edit()
+                    .putBoolean(MusicFolder.SHUFFLE, isChecked)
+                    .apply();
+            if (controller != null) {
+                controller.setShuffleModeEnabled(isChecked);
+            }
+        });
+        layout.addView(shuffleSwitch);
 
         playbackStatus = new TextView(this);
         playbackStatus.setText(R.string.connecting_player);
@@ -183,6 +200,9 @@ public final class MainActivity extends Activity {
                                 R.string.playback_error, error.getErrorCodeName()));
                     }
                 });
+                controller.setShuffleModeEnabled(MusicFolder.preferences(this)
+                        .getBoolean(MusicFolder.SHUFFLE, false));
+                shuffleSwitch.setChecked(controller.getShuffleModeEnabled());
                 updateControls();
             } catch (ExecutionException e) {
                 Log.e(TAG, "Could not connect to player", e);
@@ -334,6 +354,17 @@ public final class MainActivity extends Activity {
     private void updateControls() {
         boolean connected = controller != null;
         folderButton.setEnabled(connected);
+        shuffleSwitch.setEnabled(connected);
+        if (connected) {
+            boolean shuffleEnabled = controller.getShuffleModeEnabled();
+            shuffleSwitch.setChecked(shuffleEnabled);
+            if (shuffleEnabled != MusicFolder.preferences(this)
+                    .getBoolean(MusicFolder.SHUFFLE, false)) {
+                MusicFolder.preferences(this).edit()
+                        .putBoolean(MusicFolder.SHUFFLE, shuffleEnabled)
+                        .apply();
+            }
+        }
         boolean hasQueue = connected && controller.getMediaItemCount() > 0;
         playButton.setEnabled(connected && (hasQueue || !tracks.isEmpty()));
         previousButton.setEnabled(hasQueue && controller.hasPreviousMediaItem());

@@ -6,6 +6,7 @@
     <string name="previous_track">Vorheriger Titel</string>
     <string name="play">Wiedergabe</string>
     <string name="next_track">Nächster Titel</string>
+    <string name="shuffle_playback">Zufallswiedergabe</string>
     <string name="stop">Stopp</string>
     <string name="playback_error">Wiedergabefehler: %1$s</string>
     <string name="player_connection_failed">Der Player konnte nicht verbunden werden.</string>
